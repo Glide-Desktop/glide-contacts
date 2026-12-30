@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Contacts
+Name[uk]=Контакти
+GenericName=Phone Contacts
+GenericName[uk]=Контакти телефона
+Comment=Look up the contacts of your phone, write to them or call them
+Comment[uk]=Знайти контакт із телефона, написати чи подзвонити
+Exec=glide-contacts
+Icon=glide-contacts
+Terminal=false
+Categories=Office;ContactManagement;
+Keywords=contacts;people;address book;phone;vcard;sms;call;контакти;люди;телефон;номер;адресна книга;подзвонити;
+StartupNotify=true
+StartupWMClass=glide-contacts

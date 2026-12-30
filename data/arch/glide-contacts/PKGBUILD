@@ -1,0 +1,47 @@
+pkgname=glide-contacts
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Viewer of the phone's contacts for the Glide desktop"
+arch=(x86_64)
+url="https://github.com/Glide-Desktop/glide-contacts"
+license=(GPL-3.0-or-later)
+depends=(
+    glibc gcc-libs libglvnd vulkan-icd-loader wayland libxkbcommon hicolor-icon-theme
+    glide-configd dbus xdg-utils
+)
+optdepends=('glide-phone: pairs the phone, keeps its contacts, sends SMS and calls')
+makedepends=(git cargo pkgconf)
+options=(!lto !debug)
+_git="${GLIDE_GIT:-https://github.com/Glide-Desktop}"
+_target="${GLIDE_CARGO_TARGET:-target}"
+source=("$pkgname::git+$_git/glide-contacts")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$pkgname"
+    if tag="$(git describe --long --tags --abbrev=7 2>/dev/null)"; then
+        printf '%s' "$tag" | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+    else
+        printf '0.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+    fi
+}
+
+prepare() {
+    cd "$pkgname"
+    export RUSTUP_TOOLCHAIN=stable
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd "$pkgname"
+    export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR="$_target"
+    cargo build --frozen --release -p glide-contacts
+}
+
+package() {
+    cd "$pkgname"
+    install -Dm755 "$_target/release/glide-contacts" "$pkgdir/usr/bin/glide-contacts"
+    install -Dm644 data/glide-contacts.desktop "$pkgdir/usr/share/applications/glide-contacts.desktop"
+    install -Dm644 data/glide-contacts.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/glide-contacts.svg"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
